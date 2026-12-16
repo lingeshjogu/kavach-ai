@@ -16,10 +16,11 @@ import { EmptyState } from "../components/common/EmptyState";
 import { KillChain } from "../components/threat-report/KillChain";
 import { useInvestigationStore } from "../hooks/useInvestigationStore";
 import { getVerificationStatusStyle } from "../utils/formatters";
+import { t } from "../utils/i18n";
 
 export function ThreatIntelligencePage() {
   const navigate = useNavigate();
-  const { activeRecord } = useInvestigationStore();
+  const { activeRecord, sessionHistory, selectInvestigation, language } = useInvestigationStore();
 
   if (!activeRecord) {
     return (
@@ -69,8 +70,26 @@ export function ThreatIntelligencePage() {
           Active Intelligence Focus
         </p>
         <h1 className="font-display mt-1 text-xl font-extrabold text-[#172033]">
-          Scam Patterns, Kill Chain &amp; Technical Indicators
+          {t(language, "intelligence.title")}
         </h1>
+        {sessionHistory.length > 1 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-semibold text-[#667085]">Inspect Saved Case:</span>
+            <select
+              aria-label="Select saved investigation"
+              value={activeRecord.id}
+              onChange={(e) => selectInvestigation(e.target.value)}
+              className="max-w-md rounded-xl border border-[#E8EAF0] bg-[#F9FAFD] px-3 py-1.5 text-xs text-[#172033]"
+            >
+              {sessionHistory.map((item) => (
+                <option key={item.id} value={item.id}>
+                  [{item.result.threat_assessment?.risk_level ?? "UNKNOWN"}]{" "}
+                  {item.result.original_message.slice(0, 65)}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         <p className="mt-3 rounded-xl border border-[#E8EAF0] bg-[#F9FAFD] px-4 py-3 text-sm text-[#172033]">
           {original_message}
         </p>

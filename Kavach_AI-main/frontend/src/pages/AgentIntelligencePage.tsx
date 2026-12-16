@@ -19,6 +19,8 @@ import {
 import { pageTransitionVariants, staggerContainerVariants } from "../animations/variants";
 import { Badge } from "../components/common/Badge";
 import { Tilt3DCard } from "../components/common/Tilt3DCard";
+import { useInvestigationStore } from "../hooks/useInvestigationStore";
+import { t } from "../utils/i18n";
 
 interface AgentSpec {
   number: string;
@@ -264,6 +266,7 @@ function FlowConnector() {
 
 export function AgentIntelligencePage() {
   const [selectedAgent, setSelectedAgent] = useState<AgentSpec | null>(null);
+  const { language } = useInvestigationStore();
 
   return (
     <motion.div
@@ -278,7 +281,7 @@ export function AgentIntelligencePage() {
           Multi-Agent Architecture Guide
         </p>
         <h1 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
-          Inside KAVACH Intelligence
+          {t(language, "agents.title")}
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#64748B]">
           Discover how six specialized investigation and defense agents collaborate to inspect

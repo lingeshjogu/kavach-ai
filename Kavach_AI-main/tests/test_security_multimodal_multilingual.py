@@ -107,6 +107,24 @@ def test_multilingual_detection_and_regional_cues() -> None:
     assert detect_language("ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಖಾತೆ ಬ್ಲಾಕ್ ಆಗುತ್ತದೆ")["code"] == "kn"
     assert detect_language("നിങ്ങളുടെ ബാങ്ക് അക്കൗണ്ട് ബ്ലോക്ക് ആകും")["code"] == "ml"
 
+    # End-to-end regional scam detection must return HIGH RISK (not INSUFFICIENT EVIDENCE)
+    te_full = run_full_analysis("మీ బ్యాంకు ఖాతా బ్లాక్ అవుతుంది, వెంటనే ఓటీపీ పంపండి")
+    assert te_full["threat_assessment"]["risk_level"] == "HIGH RISK"
+    assert len(te_full["psychology"]["manipulation_spans"]) >= 2
+
+    hi_full = run_full_analysis("आपका बैंक खाता बंद हो जाएगा, तुरंत केवाईसी और ओटीपी भेजें")
+    assert hi_full["threat_assessment"]["risk_level"] == "HIGH RISK"
+
+    # End-to-end UPI URI & EML Reply-To mismatch verification
+    upi_full = run_full_analysis("Approve upi://pay?pa=refund@okicici&am=2500 immediately to claim cashback.")
+    assert upi_full["verification"]["overall_status"] == "VERIFIED_SUSPICIOUS"
+    assert upi_full["threat_assessment"]["risk_level"] in ("HIGH RISK", "MEDIUM RISK")
+
+    eml_full = run_full_analysis(
+        "Subject: Urgent\nFrom: support@hdfcbank.com\nReply-To: hacker@gmail.com\nVerify now."
+    )
+    assert eml_full["verification"]["overall_status"] == "VERIFIED_SUSPICIOUS"
+
 
 def test_multimodal_document_and_supervisor_timing() -> None:
     eml_bytes = (

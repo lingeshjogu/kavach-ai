@@ -137,6 +137,7 @@ export function InvestigationProvider({ children }: { children: React.ReactNode 
               (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
             );
           });
+          setActiveId((current) => current ?? persisted[0].id);
         }
       }
     } catch (err) {

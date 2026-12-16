@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowUpDown,
+  Download,
   ExternalLink,
   History,
   Info,
@@ -16,6 +17,7 @@ import { RiskIndicator } from "../components/common/RiskIndicator";
 import { useInvestigationStore } from "../hooks/useInvestigationStore";
 import type { ThreatRiskLevel } from "../types/api";
 import { formatTimestamp } from "../utils/formatters";
+import { t } from "../utils/i18n";
 
 const RISK_FILTERS: Array<"ALL" | ThreatRiskLevel> = [
   "ALL",
@@ -33,6 +35,7 @@ export function HistoryPage() {
     selectInvestigation,
     deleteSessionRecord,
     clearSessionHistory,
+    language,
   } = useInvestigationStore();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -71,26 +74,57 @@ export function HistoryPage() {
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="font-display text-xl font-extrabold text-[#172033]">
-                Investigation History
+                {t(language, "history.title")}
               </h1>
               <Badge className="border-amber-200 bg-amber-50 text-amber-800">
-                Session Only (In-Memory)
+                {health?.persistent_history ? "SQLite Persistent" : "Session Only"}
               </Badge>
             </div>
             <p className="mt-1 text-sm text-[#667085]">
-              Review investigations conducted during this active browser session.
+              {t(language, "history.subtitle")}
             </p>
           </div>
 
           {sessionHistory.length > 0 && (
-            <button
-              type="button"
-              onClick={clearSessionHistory}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              Clear Session History
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const header = ["id", "created_at", "source_type", "risk_level", "confidence", "archetype", "message"];
+                  const rows = filtered.map((r) => [
+                    r.id,
+                    r.createdAt,
+                    r.sourceType,
+                    r.result.threat_assessment?.risk_level ?? "",
+                    String(r.result.threat_assessment?.confidence ?? ""),
+                    r.result.response_defense?.scam_archetype ?? "",
+                    `"${(r.result.original_message ?? "").replace(/"/g, '""').replace(/\r?\n/g, " ")}"`,
+                  ]);
+                  const csv = [header.join(","), ...rows.map((row) => row.join(","))].join("\n");
+                  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = "kavach-history.csv";
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  URL.revokeObjectURL(url);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EAF0] bg-white px-3 py-2 text-xs font-semibold text-[#172033] transition hover:border-[#DFD8FF] hover:text-[#635BFF]"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export CSV
+              </button>
+              <button
+                type="button"
+                onClick={clearSessionHistory}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Clear History
+              </button>
+            </div>
           )}
         </div>
 

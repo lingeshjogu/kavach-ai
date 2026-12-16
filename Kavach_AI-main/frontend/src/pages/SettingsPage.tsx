@@ -5,7 +5,7 @@ import { pageTransitionVariants } from "../animations/variants";
 import { ErrorState } from "../components/common/ErrorState";
 import { useInvestigationStore } from "../hooks/useInvestigationStore";
 import { API_BASE_URL } from "../services/api";
-import { LANGUAGE_OPTIONS, type SupportedLang } from "../utils/i18n";
+import { LANGUAGE_OPTIONS, t, type SupportedLang } from "../utils/i18n";
 
 export function SettingsPage() {
   const {
@@ -35,7 +35,7 @@ export function SettingsPage() {
     >
       <section className="saas-card rounded-2xl p-6">
         <h1 className="font-display text-xl font-extrabold text-[#172033]">
-          System Settings &amp; Diagnostics
+          {t(language, "settings.title")}
         </h1>
         <p className="mt-1 text-sm text-[#667085]">
           Configure interface theme, language, privacy redaction controls, and backend diagnostics.

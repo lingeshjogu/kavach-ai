@@ -214,5 +214,59 @@
     "keywords": ["director", "new", "number", "urgently", "gift", "transfer", "immediately", "confidential"],
     "description": "Impersonates an organization leader or trusted contact to demand urgent, confidential money transfers or gift card codes.",
     "typical_channel": "WhatsApp / Email"
+  },
+  {
+    "id": "SCAM-025",
+    "title": "Fake Traffic e-Challan APK Malware Scam",
+    "category": "Malware APK Scam",
+    "pattern_text": "Traffic Police Notice: Vehicle challan pending of Rs. 2,000. Download and install the Traffic e-Challan APK app immediately to view violation photo and pay fine.",
+    "keywords": ["traffic", "challan", "apk", "download", "install", "fine", "vehicle", "immediately"],
+    "description": "Distributes malicious Android APK files disguised as official traffic challan viewers to hijack SMS OTPs and banking apps.",
+    "typical_channel": "WhatsApp / SMS"
+  },
+  {
+    "id": "SCAM-026",
+    "title": "Telegram Crypto & VIP Task Investment Scam",
+    "category": "Investment Scam",
+    "pattern_text": "Guaranteed 300% profit in 24 hours! Join our VIP Telegram crypto trading task group, deposit Rs. 5,000 now, and withdraw instant daily returns.",
+    "keywords": ["guaranteed", "profit", "telegram", "crypto", "trading", "deposit", "returns", "vip"],
+    "description": "Lures victims with fake daily investment profits before locking funds behind escalating withdrawal taxes.",
+    "typical_channel": "Telegram / WhatsApp"
+  },
+  {
+    "id": "SCAM-027",
+    "title": "Credit Card Reward Points Expiry Phishing",
+    "category": "Phishing Link",
+    "pattern_text": "Dear cardholder, your 8,450 credit card reward points worth Rs. 4,225 expire tonight! Click the link to redeem points and verify your card CVV and OTP.",
+    "keywords": ["reward", "points", "expire", "tonight", "redeem", "card", "cvv", "otp"],
+    "description": "Creates fake urgency around expiring reward points to steal credit card numbers, CVVs, and OTPs.",
+    "typical_channel": "SMS / Email"
+  },
+  {
+    "id": "SCAM-028",
+    "title": "AI Voice / Relative Emergency Distress Scam",
+    "category": "Impersonation Scam",
+    "pattern_text": "Emergency help needed! I met with an accident and my phone is broken, calling from a friend's number. Transfer Rs. 25,000 immediately to this UPI ID and do not tell anyone.",
+    "keywords": ["emergency", "accident", "transfer", "immediately", "upi", "help", "hospital", "friend"],
+    "description": "Exploits panic by impersonating a distressed family member from an unfamiliar number requesting instant money.",
+    "typical_channel": "Voice Call / WhatsApp"
+  },
+  {
+    "id": "SCAM-029",
+    "title": "FASTag & Gas Pipeline Disconnection Scam",
+    "category": "Utility Disconnection Scam",
+    "pattern_text": "Final Warning: Your domestic gas connection and FASTag wallet will be deactivated tonight due to unpaid bill. Call officer immediately and pay Rs. 10 verification charge.",
+    "keywords": ["gas", "fastag", "deactivated", "tonight", "unpaid", "officer", "pay", "warning"],
+    "description": "Threatens sudden disconnection of gas or toll tags to push victims into calling scammers or paying fake verification charges.",
+    "typical_channel": "SMS / Phone Call"
+  },
+  {
+    "id": "SCAM-030",
+    "title": "Customs Narcotics Parcel Arrest Threat",
+    "category": "Impersonation Scam",
+    "pattern_text": "Narcotics & Customs Alert: An illegal parcel containing fake passports and drugs in your Aadhaar name was seized. Join Skype verification or face immediate arrest.",
+    "keywords": ["customs", "narcotics", "parcel", "aadhaar", "seized", "arrest", "skype", "illegal"],
+    "description": "Threatens fabricated criminal charges tied to a seized courier parcel to extort money during fake video interrogations.",
+    "typical_channel": "IVR Call / WhatsApp Video"
   }
 ]

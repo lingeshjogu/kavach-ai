@@ -1,4 +1,5 @@
-import { Eraser, Search, Sparkles } from "lucide-react";
+import { Eraser, Globe, KeyRound, Phone, QrCode, Search, Sparkles } from "lucide-react";
+import { useMemo } from "react";
 
 export const EXAMPLE_MESSAGES = [
   {
@@ -7,19 +8,29 @@ export const EXAMPLE_MESSAGES = [
     text: "Your SBI account will be blocked today. Click http://bit.ly/sbi-kyc-fix and enter your internet banking password and OTP immediately.",
   },
   {
-    label: "Electricity Cutoff (High)",
+    label: "Digital Arrest Call (High)",
     tier: "HIGH",
-    text: "FINAL WARNING: Your electricity power will be disconnected tonight at 9:30 PM. Pay immediately at http://bit.ly/pay-power-bill or call +91-9876543210.",
+    text: "Customs Alert: An illegal parcel in your Aadhaar name was seized. Join Skype verification immediately or an arrest warrant will be issued.",
+  },
+  {
+    label: "UPI QR Refund Trap (High)",
+    tier: "HIGH",
+    text: "Scan this QR or approve upi://pay?pa=refund-desk@okicici&am=2500 and enter your UPI PIN to receive your cashback.",
+  },
+  {
+    label: "Telugu Bank Scam (High)",
+    tier: "HIGH",
+    text: "మీ బ్యాంకు ఖాతా బ్లాక్ అవుతుంది, వెంటనే ఓటీపీ పంపండి",
+  },
+  {
+    label: "Hindi KYC Scam (High)",
+    tier: "HIGH",
+    text: "आपका बैंक खाता बंद हो जाएगा, तुरंत केवाईसी और ओटीपी भेजें",
   },
   {
     label: "Ambiguous KYC (Medium)",
     tier: "MEDIUM",
     text: "Your bank account needs KYC verification. Please contact customer support to confirm your details.",
-  },
-  {
-    label: "Parcel Hold (Medium)",
-    tier: "MEDIUM",
-    text: "Your parcel delivery is on hold. Please verify your delivery information with the courier.",
   },
   {
     label: "SBI Debit Alert (Low)",
@@ -58,13 +69,22 @@ export function MessageEditor({
   const charCount = value.length;
   const trimmedEmpty = !value.trim();
 
+  const preScan = useMemo(() => {
+    if (!value.trim()) return null;
+    const urls = value.match(/(?:https?:\/\/|www\.|upi:\/\/)[^\s]+/gi) ?? [];
+    const hasUpi = /upi:\/\//i.test(value);
+    const phones = value.match(/(?:\+?\d{1,3}[\s-]?)?\d{10}\b/g) ?? [];
+    const hasCreds = /\b(?:otp|pin|cvv|password|aadhaar|pan|ఓటీపీ|ओटीपी|ஓடிபி|ಒಟಿಪಿ|ഒടിപി)\b/i.test(value);
+    return { urlCount: urls.length, hasUpi, phoneCount: phones.length, hasCreds };
+  }, [value]);
+
   return (
     <div className="space-y-4">
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
             <Sparkles className="h-3.5 w-3.5 text-[#635BFF]" />
-            Quick Threat Sandbox Presets:
+            Quick Threat Sandbox Presets (Multimodal &amp; Multilingual):
           </span>
           <span className="font-mono text-[10px] text-[#94A3B8]">
             Tip: Press Ctrl + Enter to run
@@ -102,12 +122,39 @@ export function MessageEditor({
               onAnalyze();
             }
           }}
-          placeholder="Paste the SMS, WhatsApp, email, or chat message you want KAVACH to investigate..."
+          placeholder="Paste SMS, WhatsApp, email, call transcript, or regional-language text (English, Hindi, Telugu, Tamil, Kannada, Malayalam)..."
           className="w-full resize-y rounded-xl border border-[#E6E9F2] bg-[#F8FAFE] px-4 py-3 text-sm leading-relaxed text-[#111827] placeholder:text-[#94A3B8] transition focus:border-[#635BFF] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#635BFF]/10 disabled:opacity-60"
         />
+
+        {preScan && (preScan.urlCount > 0 || preScan.phoneCount > 0 || preScan.hasCreds) && (
+          <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#E6E9F2] bg-[#F8FAFE] px-3 py-2 text-[11px]">
+            <span className="font-mono font-semibold uppercase tracking-wider text-[#64748B]">
+              Live Pre-Scan:
+            </span>
+            {preScan.urlCount > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 font-medium text-amber-800">
+                {preScan.hasUpi ? <QrCode className="h-3 w-3" /> : <Globe className="h-3 w-3" />}
+                {preScan.urlCount} Link/URI detected
+              </span>
+            )}
+            {preScan.phoneCount > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-md border border-[#CFE0FF] bg-[#EAF2FF] px-2 py-0.5 font-medium text-[#2563EB]">
+                <Phone className="h-3 w-3" />
+                {preScan.phoneCount} Phone candidate
+              </span>
+            )}
+            {preScan.hasCreds && (
+              <span className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 font-medium text-red-700">
+                <KeyRound className="h-3 w-3" />
+                Sensitive credential token
+              </span>
+            )}
+          </div>
+        )}
+
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <span className="font-mono text-xs tabular-nums text-[#64748B]">
-            {charCount.toLocaleString()} character{charCount === 1 ? "" : "s"}
+            {charCount.toLocaleString()} / 15,000 characters
           </span>
 
           <div className="flex items-center gap-2.5">

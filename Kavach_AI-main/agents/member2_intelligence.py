@@ -426,8 +426,37 @@ def build_kill_chain(text: str) -> Dict[str, Any]:
                 "error": "Input text must be a non-empty string.",
             }
 
+        # Include regional-script kill-chain cues (Hindi/Telugu/Tamil/Kannada/Malayalam)
+        reg_hook_tokens: List[str] = []
+        reg_cred_strong: List[str] = []
+        reg_cred_possible: List[str] = []
+        reg_fin_strong: List[str] = []
+        try:
+            from modules.multilingual import analyze_regional_signals
+
+            reg_data = analyze_regional_signals(text)
+            for ind in reg_data.get("regional_indicators", []):
+                tok = str(ind.get("token", ""))
+                if not tok or tok not in text:
+                    continue
+                sig = str(ind.get("signal_type", ""))
+                cat = str(ind.get("category", ""))
+                if sig == "manipulation" and cat in ("Fear", "Greed", "Intimidation"):
+                    reg_hook_tokens.append(tok)
+                elif sig == "credential":
+                    if "kyc" in str(ind.get("description", "")).lower():
+                        reg_cred_possible.append(tok)
+                    else:
+                        reg_cred_strong.append(tok)
+                elif sig == "payment":
+                    reg_fin_strong.append(tok)
+        except Exception:
+            pass
+
         # 1. Hook
-        hook_strong = _collect_matches(text, _HOOK_STRONG_PATTERNS)
+        hook_strong = _collect_matches(text, _HOOK_STRONG_PATTERNS) + [
+            t for t in reg_hook_tokens if t not in _collect_matches(text, _HOOK_STRONG_PATTERNS)
+        ]
         hook_possible = _collect_matches(text, _HOOK_POSSIBLE_PATTERNS)
         if hook_strong:
             hook_status = "DETECTED"
@@ -451,8 +480,8 @@ def build_kill_chain(text: str) -> Dict[str, Any]:
             )
 
         # 3. Credential Theft (evaluated before Trust Building context check)
-        cred_strong = _collect_matches(text, _CREDENTIAL_DETECTED_PATTERNS)
-        cred_possible = _collect_matches(text, _CREDENTIAL_POSSIBLE_PATTERNS)
+        cred_strong = _collect_matches(text, _CREDENTIAL_DETECTED_PATTERNS) + reg_cred_strong
+        cred_possible = _collect_matches(text, _CREDENTIAL_POSSIBLE_PATTERNS) + reg_cred_possible
         if cred_strong:
             cred_status = "DETECTED"
             cred_evidence = cred_strong
@@ -478,7 +507,7 @@ def build_kill_chain(text: str) -> Dict[str, Any]:
             )
 
         # 4. Financial Exploitation
-        fin_strong = _collect_matches(text, _FINANCIAL_DETECTED_PATTERNS)
+        fin_strong = _collect_matches(text, _FINANCIAL_DETECTED_PATTERNS) + reg_fin_strong
         fin_possible = _collect_matches(text, _FINANCIAL_POSSIBLE_PATTERNS)
         if fin_strong:
             fin_status = "DETECTED"

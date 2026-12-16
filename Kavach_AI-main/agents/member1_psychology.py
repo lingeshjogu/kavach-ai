@@ -409,6 +409,28 @@ def _deterministic_analyze(text: str) -> Dict[str, Any]:
                 }
             )
 
+    # Include verbatim regional-script manipulation cues (Hindi/Telugu/Tamil/Kannada/Malayalam)
+    try:
+        from modules.multilingual import analyze_regional_signals
+
+        reg = analyze_regional_signals(text)
+        for ind in reg.get("regional_indicators", []):
+            if ind.get("signal_type") != "manipulation":
+                continue
+            tok = str(ind.get("token", ""))
+            cat = str(ind.get("category", ""))
+            if tok and tok in text and cat in VALID_CATEGORIES:
+                raw_spans.append(
+                    {
+                        "text": tok,
+                        "category": cat,
+                        "explanation": str(ind.get("description", "Regional manipulation cue.")),
+                        "confidence": round(float(ind.get("confidence", 0.85)), 2),
+                    }
+                )
+    except Exception:
+        pass
+
     spans = _deduplicate_overlapping_spans(text, raw_spans)
     risk_level = _calibrate_risk_level(spans)
     summary = _build_summary(spans, risk_level)

@@ -99,9 +99,11 @@ _OFFICIAL_CLAIM_RE = re.compile(
 
 _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 _URL_RE = re.compile(
-    r"(?:https?://|www\.)[^\s<>\"'\])}]+",
+    r"(?:https?://|www\.|upi://)[^\s<>\"'\])}]+",
     re.IGNORECASE,
 )
+_FROM_HDR_RE = re.compile(r"^From:\s*.*?@([A-Za-z0-9.-]+\.[A-Za-z]{2,})", re.IGNORECASE | re.MULTILINE)
+_REPLY_TO_HDR_RE = re.compile(r"^Reply-To:\s*.*?@([A-Za-z0-9.-]+\.[A-Za-z]{2,})", re.IGNORECASE | re.MULTILINE)
 _BARE_DOMAIN_RE = re.compile(
     r"\b(?:[a-zA-Z0-9-]+\.)+(?:com|org|net|in|co\.in|gov\.in|edu|io|xyz|top|click|info|online|site|ly|co|me|tk|ml|ga|cf|gq|club|vip|buzz)(?:/[^\s<>\"'\])}]+)?\b",
     re.IGNORECASE,
@@ -156,6 +158,8 @@ def _extract_indicators(text: str) -> Dict[str, List[str]]:
             seen_domains.add(cleaned)
 
     for raw_url in urls:
+        if raw_url.lower().startswith("upi://"):
+            continue
         parsed = urlparse(raw_url if "://" in raw_url else f"http://{raw_url}")
         if parsed.hostname:
             _add_domain(parsed.hostname)
@@ -216,6 +220,23 @@ def _analyze_url(raw_url: str) -> Tuple[List[Dict[str, str]], bool, bool]:
     findings: List[Dict[str, str]] = []
     has_strong = False
     has_mild = False
+
+    if raw_url.lower().startswith("upi://"):
+        parsed_upi = urlparse(raw_url)
+        query_lower = (parsed_upi.query or "").lower()
+        has_amount = "am=" in query_lower
+        findings.append(
+            {
+                "indicator": raw_url,
+                "type": "upi_payment_uri",
+                "severity": "high" if has_amount else "medium",
+                "detail": (
+                    "UPI payment URI detected. Approving or scanning a payment URI debits money "
+                    "and is never required to receive a refund, prize, or KYC update."
+                ),
+            }
+        )
+        return findings, has_amount, not has_amount
 
     has_explicit_http = raw_url.lower().startswith("http://")
     parsed = urlparse(raw_url if "://" in raw_url else f"http://{raw_url}")
@@ -485,6 +506,25 @@ def verify_message(text: str) -> Dict[str, Any]:
                     ),
                 }
             )
+
+        from_match = _FROM_HDR_RE.search(text)
+        reply_match = _REPLY_TO_HDR_RE.search(text)
+        if from_match and reply_match:
+            from_dom = from_match.group(1).lower()
+            reply_dom = reply_match.group(1).lower()
+            if from_dom != reply_dom:
+                has_strong_flag = True
+                findings.append(
+                    {
+                        "indicator": f"{from_dom} != {reply_dom}",
+                        "type": "email_reply_to_mismatch",
+                        "severity": "high",
+                        "detail": (
+                            f"Email Reply-To domain '{reply_dom}' differs from From domain '{from_dom}', "
+                            "which is a strong spoofing/impersonation indicator."
+                        ),
+                    }
+                )
 
         if has_strong_flag:
             overall_status = "VERIFIED_SUSPICIOUS"
