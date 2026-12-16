@@ -1,0 +1,15 @@
+# Root .gitignore for KAVACH repository
+**/node_modules/
+**/dist/
+**/.history/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.venv/
+**/venv/
+**/.env
+**/data/*.db
+**/data/*.sqlite*
+**/tsconfig.tsbuildinfo
+.DS_Store
+Thumbs.db

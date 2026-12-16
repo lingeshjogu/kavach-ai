@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Local environment & runtime data
+.env
+frontend/.env
+data/*.db
+data/*.sqlite*
+
+# Editor history
+.history/
+.DS_Store
+Thumbs.db

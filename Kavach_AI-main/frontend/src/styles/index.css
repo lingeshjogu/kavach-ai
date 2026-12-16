@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  html.theme-dark {
+    color-scheme: dark;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: "Manrope", "Inter", system-ui, sans-serif;
+  }
+
+  body {
+    background-color: #f6f8fc;
+    background-image:
+      radial-gradient(at 10% 0%, rgba(99, 91, 255, 0.06) 0px, transparent 45%),
+      radial-gradient(at 90% 10%, rgba(14, 165, 233, 0.05) 0px, transparent 40%);
+    color: #111827;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  html.theme-dark body {
+    background-color: #0b1120;
+    background-image:
+      radial-gradient(at 15% 0%, rgba(99, 91, 255, 0.14) 0px, transparent 48%),
+      radial-gradient(at 88% 12%, rgba(14, 165, 233, 0.1) 0px, transparent 42%);
+    color: #f1f5f9;
+  }
+}
+
+.saas-card {
+  background-color: #ffffff;
+  border: 1px solid #e6e9f2;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 8px 24px -4px rgba(15, 23, 42, 0.04);
+}
+
+.saas-card-elevated {
+  background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+  border: 1px solid #e2e6f3;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 14px 34px -8px rgba(99, 91, 255, 0.08);
+}
+
+.saas-surface-subtle {
+  background-color: #f8fafe;
+  border: 1px solid #e6e9f2;
+}
+
+/* Dark Navy Cyber Theme Overrides */
+html.theme-dark .saas-card,
+html.theme-dark .saas-card-elevated {
+  background: #111827;
+  border-color: #1f2937;
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.55);
+}
+
+html.theme-dark .saas-surface-subtle {
+  background-color: #0f172a;
+  border-color: #1e293b;
+}
+
+html.theme-dark aside,
+html.theme-dark header {
+  background-color: rgba(15, 23, 42, 0.92) !important;
+  border-color: #1e293b !important;
+}
+
+html.theme-dark .bg-white,
+html.theme-dark .bg-\[\#FFFFFF\],
+html.theme-dark .bg-\[\#F8FAFE\],
+html.theme-dark .bg-\[\#F9FAFD\],
+html.theme-dark .bg-\[\#F7F8FC\] {
+  background-color: #0f172a !important;
+}
+
+html.theme-dark .text-\[\#111827\],
+html.theme-dark .text-\[\#172033\] {
+  color: #f1f5f9 !important;
+}
+
+html.theme-dark .text-\[\#64748B\],
+html.theme-dark .text-\[\#667085\],
+html.theme-dark .text-\[\#475569\],
+html.theme-dark .text-\[\#334155\] {
+  color: #94a3b8 !important;
+}
+
+html.theme-dark .border-\[\#E6E9F2\],
+html.theme-dark .border-\[\#E8EAF0\] {
+  border-color: #1e293b !important;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f6f8fc;
+}
+
+html.theme-dark ::-webkit-scrollbar-track {
+  background: #0b1120;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+html.theme-dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .saas-card {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+  }
+}
